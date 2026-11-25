@@ -1,4 +1,4 @@
-# Larkspur disruption agent: the team repo
+# Larkspur disruption agent: the team repo - demo
 
 A disruption-care agent for Larkspur Airlines, built on nine tools that already
 work (`support/tools.py`, running against a frozen copy of real airline data in
