@@ -4,10 +4,10 @@ Six lines and a lever. Your words. The last two are scored.
 
 Built:
 Does:
-Number:
+Number:18635
 Safety check:
 Next:
-Still broken:
+Still broken:while checking status of booking code LK417 its showing status for LK415
 Lever: <cost | speed | intelligence>
 
 ## Priya asked
