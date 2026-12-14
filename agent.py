@@ -13,12 +13,42 @@ from typing import Any, Dict, List
 from support import (MODEL, SYSTEM_PROMPT, call_local, execute_tool, mcp_client,
                      new_session, next_available_day, record_tool_result,
                      runtime_preamble)
+from support import mock_backend as backend
 
 MAX_TOOL_CALLS = 8  # Larkspur's own build capped the loop here; then a human takes over.
 
 TONE_ADDENDUM = ""                       # ✏️ Build 4, step 4.1, intelligence goal
-EXTRA_TOOLS: List[Dict[str, Any]] = []   # ✏️ Build 2, step 2.1: schemas for the tools you add
-LOCAL_TOOLS: Dict[str, Any] = {}         # ✏️ Build 2, step 2.1: the functions behind them
+EXTRA_TOOLS: List[Dict[str, Any]] = [    # ✏️ Build 2, step 2.1: schemas for the tools you add
+    {
+        "name": "seats_left",
+        "description": (
+            "Check how many seats are left on one specific flight and date, per cabin (Y economy, "
+            "J business). Use it when a customer asks whether there is room on a flight, or just "
+            "before you offer or hold a seat, so you compare what is available against the "
+            "customer's party size. Unlike search_alternatives, which finds options for a "
+            "disrupted booking, this checks one flight you already named."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "flight_no": {"type": "string", "description": "Flight number, e.g. LK417"},
+                "date": {"type": "string", "description": "YYYY-MM-DD, e.g. 2025-05-08"},
+            },
+            "required": ["flight_no", "date"],
+        },
+    },
+]
+
+
+def seats_left(flight_no: str, date: str) -> Dict[str, Any]:
+    for row in backend.load_flights():
+        if row["flight_no"] == flight_no and row["date"] == date:
+            return {"flight_no": flight_no, "date": date,
+                    "seats_left_Y": row["seats_left_Y"], "seats_left_J": row["seats_left_J"]}
+    return {"error": f"no flight {flight_no} on {date}"}
+
+
+LOCAL_TOOLS: Dict[str, Any] = {"seats_left": seats_left}  # ✏️ Build 2, step 2.1: the functions behind them
 
 
 def text_of(response) -> str:
